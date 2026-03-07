@@ -13,19 +13,19 @@ module "network" {
 module "rds" {
   source = "./modules/rds"
 
-  name                = local.name
-  tags                = local.tags
-  vpc_id              = module.network.vpc_id
-  db_subnet_ids       = module.network.private_db_subnet_ids
-  db_engine_version   = var.db_engine_version
-  db_instance_class   = var.db_instance_class
-  allocated_storage   = var.db_allocated_storage
+  name                  = local.name
+  tags                  = local.tags
+  vpc_id                = module.network.vpc_id
+  db_subnet_ids         = module.network.private_db_subnet_ids
+  db_engine_version     = var.db_engine_version
+  db_instance_class     = var.db_instance_class
+  allocated_storage     = var.db_allocated_storage
   max_allocated_storage = var.db_max_allocated_storage
 
-  core_db_name        = var.core_db_name
-  core_db_username    = var.core_db_username
-  view_db_name        = var.view_db_name
-  view_db_username    = var.view_db_username
+  core_db_name     = var.core_db_name
+  core_db_username = var.core_db_username
+  view_db_name     = var.view_db_name
+  view_db_username = var.view_db_username
 }
 
 module "alb" {
@@ -65,12 +65,14 @@ module "ecs" {
 
   core_container_port = var.core_container_port
   view_container_port = var.view_container_port
-  core_task_cpu       = var.core_task_cpu
-  core_task_memory    = var.core_task_memory
-  view_task_cpu       = var.view_task_cpu
-  view_task_memory    = var.view_task_memory
-  core_desired_count  = var.core_desired_count
-  view_desired_count  = var.view_desired_count
+
+  core_task_cpu    = var.core_task_cpu
+  core_task_memory = var.core_task_memory
+  view_task_cpu    = var.view_task_cpu
+  view_task_memory = var.view_task_memory
+
+  core_desired_count = var.core_desired_count
+  view_desired_count = var.view_desired_count
 
   core_db_endpoint = module.rds.core_endpoint
   view_db_endpoint = module.rds.view_endpoint
@@ -87,8 +89,8 @@ module "ecs" {
   core_admin_email    = var.core_admin_email
   core_admin_password = var.core_admin_password
 
-  cognito_user_pool_id = var.cognito_user_pool_id
-  cognito_client_id    = var.cognito_client_id
+  cognito_user_pool_id  = var.cognito_user_pool_id
+  cognito_client_id     = var.cognito_client_id
   cognito_client_secret = var.cognito_client_secret
 
   core_db_username = var.core_db_username

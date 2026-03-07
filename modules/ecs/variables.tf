@@ -26,6 +26,7 @@ variable "view_desired_count" { type = number }
 
 variable "core_db_endpoint" { type = string }
 variable "view_db_endpoint" { type = string }
+
 variable "core_db_name" { type = string }
 variable "view_db_name" { type = string }
 
@@ -33,15 +34,14 @@ variable "spring_profiles_active" { type = string }
 variable "view_flyway_enabled" { type = bool }
 variable "view_jpa_ddl_auto" { type = string }
 
+variable "core_admin_name" { type = string }
+variable "core_admin_cpf"  { type = string }
 variable "core_admin_email" { type = string }
 
 variable "core_admin_password" {
   type      = string
   sensitive = true
 }
-
-variable "core_admin_name" { type = string }
-variable "core_admin_cpf"  { type = string }
 
 variable "cognito_user_pool_id" { type = string }
 variable "cognito_client_id"    { type = string }
@@ -66,4 +66,3 @@ variable "view_db_password" {
 }
 
 variable "alb_dns_name" { type = string }
-
