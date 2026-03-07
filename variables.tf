@@ -137,6 +137,14 @@ variable "spring_profiles_active" {
   default = "prod"
 }
 
+variable "core_admin_name" {
+  type = string
+}
+
+variable "core_admin_cpf" {
+  type = string
+}
+
 variable "core_admin_email" {
   type = string
 }
@@ -146,16 +154,15 @@ variable "core_admin_password" {
   sensitive = true
 }
 
-variable "jwt_issuer" {
+variable "cognito_user_pool_id" {
   type = string
 }
 
-variable "jwt_private_key" {
-  type      = string
-  sensitive = true
+variable "cognito_client_id" {
+  type = string
 }
 
-variable "jwt_public_key" {
+variable "cognito_client_secret" {
   type      = string
   sensitive = true
 }

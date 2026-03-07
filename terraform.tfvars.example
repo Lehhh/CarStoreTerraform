@@ -1,12 +1,6 @@
 core_admin_email    = "admin@carstore.com"
 core_admin_password = "CHANGE_ME"
 
-jwt_issuer = "carstore-api"
-
-jwt_private_key = <<EOT
-PRIVATE_KEY_HERE
-EOT
-
-jwt_public_key = <<EOT
-PUBLIC_KEY_HERE
-EOT
+cognito_user_pool_id = "xxxxxxxxx"
+cognito_client_id    = "xxxxxxxxx"
+cognito_client_secret = "xxxxxxxxx"

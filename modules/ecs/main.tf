@@ -48,13 +48,15 @@ resource "aws_secretsmanager_secret_version" "core_app" {
   secret_id = aws_secretsmanager_secret.core_app.id
 
   secret_string = jsonencode({
-    DB_USER         = var.core_db_username
-    DB_PASSWORD     = var.core_db_password
-    ADMIN_EMAIL     = var.core_admin_email
-    ADMIN_PASSWORD  = var.core_admin_password
-    JWT_ISSUER      = var.jwt_issuer
-    JWT_PRIVATE_KEY = var.jwt_private_key
-    JWT_PUBLIC_KEY  = var.jwt_public_key
+    DB_USER              = var.core_db_username
+    DB_PASS              = var.core_db_password
+    ADMIN_NAME           = var.core_admin_name
+    ADMIN_CPF            = var.core_admin_cpf
+    ADMIN_EMAIL          = var.core_admin_email
+    ADMIN_PASSWORD       = var.core_admin_password
+    COGNITO_USER_POOL_ID = var.cognito_user_pool_id
+    COGNITO_CLIENT_ID    = var.cognito_client_id
+    COGNITO_CLIENT_SECRET = var.cognito_client_secret
   })
 }
 
@@ -68,9 +70,9 @@ resource "aws_secretsmanager_secret_version" "view_app" {
   secret_id = aws_secretsmanager_secret.view_app.id
 
   secret_string = jsonencode({
-    DB_USER        = var.view_db_username
-    DB_PASSWORD    = var.view_db_password
-    JWT_PUBLIC_KEY = var.jwt_public_key
+    DB_USER              = var.view_db_username
+    DB_PASS              = var.view_db_password
+    COGNITO_USER_POOL_ID = var.cognito_user_pool_id
   })
 }
 
@@ -168,24 +170,25 @@ resource "aws_ecs_task_definition" "core" {
       portMappings = [
         { containerPort = var.core_container_port, hostPort = var.core_container_port, protocol = "tcp" }
       ]
-
       environment = [
         { name = "SPRING_PROFILES_ACTIVE", value = var.spring_profiles_active },
-        { name = "DB_HOST", value = var.core_db_endpoint },
-        { name = "DB_PORT", value = "5432" },
-        { name = "DB_NAME", value = var.core_db_name },
+        { name = "AWS_REGION", value = var.aws_region },
+        { name = "DB_URL", value = "jdbc:postgresql://${var.core_db_endpoint}:5432/${var.core_db_name}" },
         { name = "CARSTORE_VIEW_BASE_URL", value = "http://${var.alb_dns_name}" }
       ]
 
       secrets = [
-        { name = "DB_USER",         valueFrom = "${aws_secretsmanager_secret.core_app.arn}:DB_USER::" },
-        { name = "DB_PASSWORD",     valueFrom = "${aws_secretsmanager_secret.core_app.arn}:DB_PASSWORD::" },
-        { name = "ADMIN_EMAIL",     valueFrom = "${aws_secretsmanager_secret.core_app.arn}:ADMIN_EMAIL::" },
-        { name = "ADMIN_PASSWORD",  valueFrom = "${aws_secretsmanager_secret.core_app.arn}:ADMIN_PASSWORD::" },
-        { name = "JWT_ISSUER",      valueFrom = "${aws_secretsmanager_secret.core_app.arn}:JWT_ISSUER::" },
-        { name = "JWT_PRIVATE_KEY", valueFrom = "${aws_secretsmanager_secret.core_app.arn}:JWT_PRIVATE_KEY::" },
-        { name = "JWT_PUBLIC_KEY",  valueFrom = "${aws_secretsmanager_secret.core_app.arn}:JWT_PUBLIC_KEY::" }
+        { name = "DB_USER",               valueFrom = "${aws_secretsmanager_secret.core_app.arn}:DB_USER::" },
+        { name = "DB_PASS",               valueFrom = "${aws_secretsmanager_secret.core_app.arn}:DB_PASS::" },
+        { name = "ADMIN_NAME",            valueFrom = "${aws_secretsmanager_secret.core_app.arn}:ADMIN_NAME::" },
+        { name = "ADMIN_CPF",             valueFrom = "${aws_secretsmanager_secret.core_app.arn}:ADMIN_CPF::" },
+        { name = "ADMIN_EMAIL",           valueFrom = "${aws_secretsmanager_secret.core_app.arn}:ADMIN_EMAIL::" },
+        { name = "ADMIN_PASSWORD",        valueFrom = "${aws_secretsmanager_secret.core_app.arn}:ADMIN_PASSWORD::" },
+        { name = "COGNITO_USER_POOL_ID",  valueFrom = "${aws_secretsmanager_secret.core_app.arn}:COGNITO_USER_POOL_ID::" },
+        { name = "COGNITO_CLIENT_ID",     valueFrom = "${aws_secretsmanager_secret.core_app.arn}:COGNITO_CLIENT_ID::" },
+        { name = "COGNITO_CLIENT_SECRET", valueFrom = "${aws_secretsmanager_secret.core_app.arn}:COGNITO_CLIENT_SECRET::" }
       ]
+
 
       logConfiguration = {
         logDriver = "awslogs"
@@ -222,6 +225,7 @@ resource "aws_ecs_task_definition" "view" {
 
       environment = [
         { name = "SERVER_PORT", value = tostring(var.view_container_port) },
+        { name = "AWS_REGION", value = var.aws_region },
         { name = "CORE_BASE_URL", value = "http://${var.alb_dns_name}/api" },
         { name = "DB_URL", value = "jdbc:postgresql://${var.view_db_endpoint}:5432/${var.view_db_name}" },
         { name = "FLYWAY_ENABLED", value = var.view_flyway_enabled ? "true" : "false" },
@@ -229,9 +233,9 @@ resource "aws_ecs_task_definition" "view" {
       ]
 
       secrets = [
-        { name = "DB_USER", valueFrom = "${aws_secretsmanager_secret.view_app.arn}:DB_USER::" },
-        { name = "DB_PASS", valueFrom = "${aws_secretsmanager_secret.view_app.arn}:DB_PASSWORD::" },
-        { name = "JWT_PUBLIC_KEY", valueFrom = "${aws_secretsmanager_secret.view_app.arn}:JWT_PUBLIC_KEY::" }
+        { name = "DB_USER",              valueFrom = "${aws_secretsmanager_secret.view_app.arn}:DB_USER::" },
+        { name = "DB_PASS",              valueFrom = "${aws_secretsmanager_secret.view_app.arn}:DB_PASS::" },
+        { name = "COGNITO_USER_POOL_ID", valueFrom = "${aws_secretsmanager_secret.view_app.arn}:COGNITO_USER_POOL_ID::" }
       ]
 
       logConfiguration = {
